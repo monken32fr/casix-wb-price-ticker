@@ -92,12 +92,20 @@ class WbClient:
 
     def call(self, method: str, url: str, **kw) -> requests.Response:
         kw.setdefault("timeout", 180)
-        for _ in range(16):
-            r = self.session.request(method, url, **kw)
+        last_exc: Exception | None = None
+        for attempt in range(16):
+            try:
+                r = self.session.request(method, url, **kw)
+            except (requests.exceptions.ConnectTimeout, requests.exceptions.ReadTimeout, requests.exceptions.ConnectionError) as e:
+                last_exc = e
+                time.sleep(min(2 ** min(attempt, 5), 30))
+                continue
             if r.status_code != 429:
                 return r
             wait = float(r.headers.get("X-Ratelimit-Retry") or 2)
             time.sleep(min(max(wait, 1), 90))
+        if last_exc:
+            raise last_exc
         return r
 
     def fetch_all_goods(self) -> list[dict]:
