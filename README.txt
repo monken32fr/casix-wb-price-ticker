@@ -1,17 +1,22 @@
-Public ticker — CASIX + Пикси Гусь (secure layout)
-=================================================
+Public ticker — CASIX WB + Пикси WB + Пикси Ozon
+================================================
 
-Cron ~каждые 3ч. Оба сторожа крутятся ЗДЕСЬ на public runners.
+Cron ~каждые 3ч. Все сторожа на public runners.
 
-Почему public: на Free у private Actions часто очередь/startup_failure.
-Секреты в Actions у форков недоступны; workflow_dispatch — только write-коллабораторы.
+Jobs:
+  casix_policy       — CASIX Wildberries
+  pixie_policy       — Пикси Гусь Wildberries
+  pixie_ozon_policy  — Пикси Гусь Ozon (price=min_price из CSV)
 
-Secrets (только эти, без PAT):
+Secrets:
   CASIX_WB_API_TOKEN
   PIXIE_WB_API_TOKEN
+  PIXIE_OZON_CLIENT_ID
+  PIXIE_OZON_API_KEY
 
 Код:
-  ./casix/        — политика CASIX
-  ./pixie-goose/  — политика Пикси
+  ./casix/
+  ./pixie-goose/
+  ./pixie-ozon/   (+ policy.csv)
 
-НЕТ checkout private-репо, НЕТ DISPATCH_TOKEN / GitHub PAT в этом workflow.
+Без GitHub PAT / без checkout private-репо.

@@ -16,7 +16,7 @@ on:
 
 # Security:
 # - No PATs / no checkout of private repos from this public workflow.
-# - Only WB API tokens via GitHub Secrets (not available to forks).
+# - Only marketplace API tokens via GitHub Secrets (not available to forks).
 # - workflow_dispatch: only collaborators with write access can trigger.
 permissions:
   contents: read
@@ -96,4 +96,42 @@ jobs:
           path: |
             pixie-goose/report.json
             pixie-goose/summary.txt
+          if-no-files-found: warn
+
+  pixie_ozon_policy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: pixie-ozon
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install deps
+        run: pip install -r requirements.txt
+
+      - name: Run Pixie Goose Ozon price policy
+        env:
+          PIXIE_OZON_CLIENT_ID: ${{ secrets.PIXIE_OZON_CLIENT_ID }}
+          PIXIE_OZON_API_KEY: ${{ secrets.PIXIE_OZON_API_KEY }}
+        run: |
+          set -e
+          test -n "$PIXIE_OZON_CLIENT_ID"
+          test -n "$PIXIE_OZON_API_KEY"
+          ARGS=""
+          if [ "${{ github.event.inputs.dry }}" = "true" ]; then ARGS="$ARGS --dry"; fi
+          python run.py $ARGS --out report.json
+
+      - name: Upload Pixie Ozon report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pixie-ozon-price-policy-report
+          path: |
+            pixie-ozon/report.json
+            pixie-ozon/summary.txt
           if-no-files-found: warn
