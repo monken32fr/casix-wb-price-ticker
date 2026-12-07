@@ -1,16 +1,17 @@
-Public ticker — оба магазина
-============================
+Public ticker — CASIX + Пикси Гусь (secure layout)
+=================================================
 
-Cron каждые ~3ч + ручной workflow_dispatch.
+Cron ~каждые 3ч. Оба сторожа крутятся ЗДЕСЬ на public runners.
 
-Jobs (оба на public runners):
-  casix_policy  — checkout private casix-wb-price-policy + run
-  pixie_policy  — ./pixie-goose (Пикси Гусь)
+Почему public: на Free у private Actions часто очередь/startup_failure.
+Секреты в Actions у форков недоступны; workflow_dispatch — только write-коллабораторы.
 
-Secrets:
-  DISPATCH_TOKEN      — PAT (repo) для checkout private casix
-  CASIX_WB_API_TOKEN  — токен WB CASIX
-  PIXIE_WB_API_TOKEN  — токен WB «пикси гусь»
+Secrets (только эти, без PAT):
+  CASIX_WB_API_TOKEN
+  PIXIE_WB_API_TOKEN
 
-Private pixie-goose-wb-price-policy workflow отключён (Actions там ломались).
-Источник правды по тикам: этот public repo.
+Код:
+  ./casix/        — политика CASIX
+  ./pixie-goose/  — политика Пикси
+
+НЕТ checkout private-репо, НЕТ DISPATCH_TOKEN / GitHub PAT в этом workflow.

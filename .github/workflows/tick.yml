@@ -1,4 +1,4 @@
-name: Tick private price policy
+name: Tick price guards
 
 on:
   schedule:
@@ -14,33 +14,40 @@ on:
           - "false"
           - "true"
 
-# Both shops run HERE on public runners (private repo Actions are flaky on Free).
+# Security:
+# - No PATs / no checkout of private repos from this public workflow.
+# - Only WB API tokens via GitHub Secrets (not available to forks).
+# - workflow_dispatch: only collaborators with write access can trigger.
+permissions:
+  contents: read
+
+concurrency:
+  group: price-guards-tick
+  cancel-in-progress: false
+
 jobs:
   casix_policy:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: casix
     steps:
-      - name: Checkout CASIX private policy
-        uses: actions/checkout@v4
-        with:
-          repository: monken32fr/casix-wb-price-policy
-          token: ${{ secrets.DISPATCH_TOKEN }}
-          path: casix
+      - uses: actions/checkout@v4
 
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
 
       - name: Install deps
-        working-directory: casix
         run: pip install -r requirements.txt
 
       - name: Run CASIX WB price policy
-        working-directory: casix
         env:
-          WB_API_TOKEN: ${{ secrets.CASIX_WB_API_TOKEN }}
+          CASIX_WB_API_TOKEN: ${{ secrets.CASIX_WB_API_TOKEN }}
         run: |
           set -e
+          test -n "$CASIX_WB_API_TOKEN"
           ARGS=""
           if [ "${{ github.event.inputs.dry }}" = "true" ]; then ARGS="$ARGS --dry"; fi
           python run.py $ARGS --out report.json
@@ -76,6 +83,7 @@ jobs:
           PIXIE_WB_API_TOKEN: ${{ secrets.PIXIE_WB_API_TOKEN }}
         run: |
           set -e
+          test -n "$PIXIE_WB_API_TOKEN"
           ARGS=""
           if [ "${{ github.event.inputs.dry }}" = "true" ]; then ARGS="$ARGS --dry"; fi
           python run.py $ARGS --out report.json
