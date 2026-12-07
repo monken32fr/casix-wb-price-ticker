@@ -1,15 +1,16 @@
-Public ticker for WB price guards
-=================================
+Public ticker — оба магазина
+============================
 
-Schedules every ~3h (GitHub Free skips cron on many private repos).
+Cron каждые ~3ч + ручной workflow_dispatch.
 
-Jobs:
-  1) tick_casix     → repository_dispatch into private casix-wb-price-policy
-  2) pixie_policy   → runs Pixie Goose guard IN THIS public repo
-                      (private pixie-goose-wb-price-policy Actions were stuck)
+Jobs (оба на public runners):
+  casix_policy  — checkout private casix-wb-price-policy + run
+  pixie_policy  — ./pixie-goose (Пикси Гусь)
 
 Secrets:
-  DISPATCH_TOKEN      — PAT to dispatch casix private repo
-  PIXIE_WB_API_TOKEN  — WB API token for кабинет «пикси гусь»
+  DISPATCH_TOKEN      — PAT (repo) для checkout private casix
+  CASIX_WB_API_TOKEN  — токен WB CASIX
+  PIXIE_WB_API_TOKEN  — токен WB «пикси гусь»
 
-Pixie code: ./pixie-goose/
+Private pixie-goose-wb-price-policy workflow отключён (Actions там ломались).
+Источник правды по тикам: этот public repo.

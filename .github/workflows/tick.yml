@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       dry:
-        description: "Dry-run Pixie Goose job only"
+        description: "Dry-run (no price uploads)"
         required: false
         default: "false"
         type: choice
@@ -14,25 +14,47 @@ on:
           - "false"
           - "true"
 
+# Both shops run HERE on public runners (private repo Actions are flaky on Free).
 jobs:
-  tick_casix:
+  casix_policy:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
-      - name: repository_dispatch → casix-wb-price-policy
+      - name: Checkout CASIX private policy
+        uses: actions/checkout@v4
+        with:
+          repository: monken32fr/casix-wb-price-policy
+          token: ${{ secrets.DISPATCH_TOKEN }}
+          path: casix
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install deps
+        working-directory: casix
+        run: pip install -r requirements.txt
+
+      - name: Run CASIX WB price policy
+        working-directory: casix
         env:
-          GH_TOKEN: ${{ secrets.DISPATCH_TOKEN }}
+          WB_API_TOKEN: ${{ secrets.CASIX_WB_API_TOKEN }}
         run: |
           set -e
-          curl -fsS -X POST \
-            -H "Accept: application/vnd.github+json" \
-            -H "Authorization: Bearer $GH_TOKEN" \
-            -H "X-GitHub-Api-Version: 2022-11-28" \
-            https://api.github.com/repos/monken32fr/casix-wb-price-policy/dispatches \
-            -d '{"event_type":"price_policy_tick"}'
-          echo "dispatched price_policy_tick → casix-wb-price-policy"
+          ARGS=""
+          if [ "${{ github.event.inputs.dry }}" = "true" ]; then ARGS="$ARGS --dry"; fi
+          python run.py $ARGS --out report.json
 
-  # Pixie private Actions are stuck (queued/startup_failure).
-  # Run Pixie policy HERE on the public ticker runners instead.
+      - name: Upload CASIX report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: casix-price-policy-report
+          path: |
+            casix/report.json
+            casix/summary.txt
+          if-no-files-found: warn
+
   pixie_policy:
     runs-on: ubuntu-latest
     timeout-minutes: 30
