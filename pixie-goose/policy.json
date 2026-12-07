@@ -1,0 +1,40 @@
+{
+  "traffic_share_pct": 15,
+  "buyer_tolerance_rub": 5,
+  "promo_lookahead_hours": 6,
+  "categories": {
+    "AIR": {
+      "label": "Чехлы для наушников",
+      "price": 1441,
+      "discount": 59,
+      "buyer": 591,
+      "floor_buyer": 585
+    },
+    "CAM": {
+      "label": "Наклейки на камеру (I###_model)",
+      "price": 746,
+      "discount": 50,
+      "buyer": 373,
+      "floor_buyer": 370
+    },
+    "BANK": {
+      "label": "Наклейки на карту (card###)",
+      "price": 630,
+      "discount": 50,
+      "buyer": 315,
+      "floor_buyer": 310
+    },
+    "AUTO": {
+      "label": "Наклейки на стойки авто (S###)",
+      "buyer": 529,
+      "floor_buyer": 529,
+      "preserve_discount": true,
+      "buyer_tolerance_rub": 1.5,
+      "price": 1058,
+      "discount": 50
+    }
+  },
+  "denylist_vendor_prefixes": [],
+  "allowlist_nmIDs": [],
+  "denylist_nmIDs": []
+}

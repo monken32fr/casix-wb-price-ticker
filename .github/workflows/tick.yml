@@ -4,22 +4,66 @@ on:
   schedule:
     - cron: "20 */3 * * *"
   workflow_dispatch:
+    inputs:
+      dry:
+        description: "Dry-run Pixie Goose job only"
+        required: false
+        default: "false"
+        type: choice
+        options:
+          - "false"
+          - "true"
 
 jobs:
-  tick:
+  tick_casix:
     runs-on: ubuntu-latest
     steps:
-      - name: repository_dispatch to CASIX + Pixie Goose policy repos
+      - name: repository_dispatch → casix-wb-price-policy
         env:
           GH_TOKEN: ${{ secrets.DISPATCH_TOKEN }}
         run: |
           set -e
-          for REPO in casix-wb-price-policy pixie-goose-wb-price-policy; do
-            curl -fsS -X POST \
-              -H "Accept: application/vnd.github+json" \
-              -H "Authorization: Bearer $GH_TOKEN" \
-              -H "X-GitHub-Api-Version: 2022-11-28" \
-              "https://api.github.com/repos/monken32fr/${REPO}/dispatches" \
-              -d '{"event_type":"price_policy_tick"}'
-            echo "dispatched price_policy_tick → ${REPO}"
-          done
+          curl -fsS -X POST \
+            -H "Accept: application/vnd.github+json" \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            -H "X-GitHub-Api-Version: 2022-11-28" \
+            https://api.github.com/repos/monken32fr/casix-wb-price-policy/dispatches \
+            -d '{"event_type":"price_policy_tick"}'
+          echo "dispatched price_policy_tick → casix-wb-price-policy"
+
+  # Pixie private Actions are stuck (queued/startup_failure).
+  # Run Pixie policy HERE on the public ticker runners instead.
+  pixie_policy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: pixie-goose
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install deps
+        run: pip install -r requirements.txt
+
+      - name: Run Pixie Goose WB price policy
+        env:
+          PIXIE_WB_API_TOKEN: ${{ secrets.PIXIE_WB_API_TOKEN }}
+        run: |
+          set -e
+          ARGS=""
+          if [ "${{ github.event.inputs.dry }}" = "true" ]; then ARGS="$ARGS --dry"; fi
+          python run.py $ARGS --out report.json
+
+      - name: Upload Pixie report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pixie-price-policy-report
+          path: |
+            pixie-goose/report.json
+            pixie-goose/summary.txt
+          if-no-files-found: warn
