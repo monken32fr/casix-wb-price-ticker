@@ -27,5 +27,5 @@
   },
   "denylist_vendor_prefixes": [],
   "allowlist_nmIDs": [],
-  "denylist_nmIDs": []
+  "denylist_nmIDs": [2536284015, 2536283473]
 }
