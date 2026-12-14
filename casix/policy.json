@@ -12,17 +12,17 @@
     },
     "CAM": {
       "label": "Наклейки на камеру",
-      "price": 746,
+      "price": 650,
       "discount": 50,
-      "buyer": 373,
-      "floor_buyer": 370
+      "buyer": 325,
+      "floor_buyer": 320
     },
     "BANK": {
       "label": "Наклейки на карту",
-      "price": 630,
+      "price": 548,
       "discount": 50,
-      "buyer": 315,
-      "floor_buyer": 310
+      "buyer": 274,
+      "floor_buyer": 270
     }
   },
   "denylist_vendor_prefixes": [],
