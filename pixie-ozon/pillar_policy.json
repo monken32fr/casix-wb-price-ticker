@@ -1,0 +1,33 @@
+{
+  "policy_id": "pixie-ozon-pillars",
+  "version": 3,
+  "min_accepted_version": 3,
+  "enabled": true,
+  "write_enabled": true,
+  "monitor_enabled": true,
+  "notifications_enabled": true,
+  "emergency_stock_block_enabled": false,
+  "launch_approved": true,
+  "live_hold_price": 1277,
+  "target_price": 979,
+  "hard_min_price": 979,
+  "ozon_min_price": 979,
+  "cogs": 60,
+  "tax_rate": 0.07,
+  "allow_boost": true,
+  "allow_ozon_funded_discounts": true,
+  "expected_sku_count": 202,
+  "scope": "offer_id s### only",
+  "banned_legacy_prices": [
+    0,
+    749,
+    799,
+    919,
+    1277
+  ],
+  "allowed_write_price": 979,
+  "writer_role": "single_writer",
+  "monitor_role": "github_readonly_for_pillars",
+  "notes": "Owner launch 2026-12-22. Only 979/979. Do not restore 749/799/919/1277 automatically.",
+  "sha256": "ec2423dba4b98b71aafd385fe485e256f8a9b3e1c2261e68e866ecc7689ceb7b"
+}

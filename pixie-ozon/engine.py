@@ -18,6 +18,12 @@ PRICES_IMPORT = "https://api-seller.ozon.ru/v1/product/import/prices"
 DEFAULT_POLICY = ROOT / "policy.csv"
 
 
+def is_protected_pillar(offer_id: str) -> bool:
+    """s### pillars are written only by the dedicated 979 guard."""
+    oid = (offer_id or "").strip().lower()
+    return len(oid) >= 2 and oid[0] == "s" and oid[1:].isdigit()
+
+
 @dataclass
 class Decision:
     offer_id: str
@@ -103,9 +109,13 @@ class OzonClient:
         return items
 
     def import_prices(self, prices: list[dict]) -> list[dict]:
+        safe = [p for p in prices if not is_protected_pillar(str(p.get("offer_id") or ""))]
+        skipped = len(prices) - len(safe)
         out = []
-        for i in range(0, len(prices), 1000):
-            chunk = prices[i : i + 1000]
+        if skipped:
+            out.append({"n": 0, "skipped_protected_pillars": skipped})
+        for i in range(0, len(safe), 1000):
+            chunk = safe[i : i + 1000]
             data = self.call(PRICES_IMPORT, {"prices": chunk})
             out.append({"n": len(chunk), "response": data})
             time.sleep(0.7)
@@ -166,8 +176,9 @@ def run_policy(
     items = client.fetch_all_prices()
     live = {parse_item(x)["offer_id"]: parse_item(x) for x in items}
     decisions = decide(live, policy, tol=tol)
-    to_fix = [d for d in decisions if d.action == "restore"]
-    leave = [d for d in decisions if d.action == "leave"]
+    skipped_pillars = [d for d in decisions if is_protected_pillar(d.offer_id)]
+    to_fix = [d for d in decisions if d.action == "restore" and not is_protected_pillar(d.offer_id)]
+    leave = [d for d in decisions if d.action == "leave" and not is_protected_pillar(d.offer_id)]
 
     upload: list[dict] = []
     if to_fix and not dry:
@@ -201,6 +212,7 @@ def run_policy(
             "fix": len(to_fix),
             "unclassified_live": len(set(live) - set(policy)),
             "missing_on_ozon": len(set(policy) - set(live)),
+            "skipped_protected_pillars": len(skipped_pillars),
             "by_group": by_group,
         },
         "fix_samples": [asdict(d) for d in to_fix[:20]],

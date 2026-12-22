@@ -116,15 +116,16 @@ jobs:
 
       - name: Run Pixie Goose Ozon price policy
         env:
-          PIXIE_OZON_CLIENT_ID: ${{ secrets.PIXIE_OZON_CLIENT_ID }}
-          PIXIE_OZON_API_KEY: ${{ secrets.PIXIE_OZON_API_KEY }}
+          PIXIE_OZON_MONITOR_CLIENT_ID: ${{ secrets.PIXIE_OZON_MONITOR_CLIENT_ID }}
+          PIXIE_OZON_MONITOR_API_KEY: ${{ secrets.PIXIE_OZON_MONITOR_API_KEY }}
         run: |
           set -e
-          test -n "$PIXIE_OZON_CLIENT_ID"
-          test -n "$PIXIE_OZON_API_KEY"
+          test -n "$PIXIE_OZON_MONITOR_CLIENT_ID"
+          test -n "$PIXIE_OZON_MONITOR_API_KEY"
           ARGS=""
           if [ "${{ github.event.inputs.dry }}" = "true" ]; then ARGS="$ARGS --dry"; fi
           python run.py $ARGS --out report.json
+          python -c "import pathlib; t=pathlib.Path('engine.py').read_text(encoding='utf-8'); assert 'is_protected_pillar' in t"
 
       - name: Upload Pixie Ozon report
         if: always()

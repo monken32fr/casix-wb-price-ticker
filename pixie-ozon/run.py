@@ -15,8 +15,18 @@ LOCAL_LOG = Path(r"C:\Users\MSI\Desktop\макеты\Б_разовые_прог�
 
 
 def load_creds() -> tuple[str, str]:
-    cid = (os.environ.get("OZON_CLIENT_ID") or os.environ.get("PIXIE_OZON_CLIENT_ID") or "").strip()
-    key = (os.environ.get("OZON_API_KEY") or os.environ.get("PIXIE_OZON_API_KEY") or "").strip()
+    cid = (
+        os.environ.get("PIXIE_OZON_MONITOR_CLIENT_ID")
+        or os.environ.get("OZON_CLIENT_ID")
+        or os.environ.get("PIXIE_OZON_CLIENT_ID")
+        or ""
+    ).strip()
+    key = (
+        os.environ.get("PIXIE_OZON_MONITOR_API_KEY")
+        or os.environ.get("OZON_API_KEY")
+        or os.environ.get("PIXIE_OZON_API_KEY")
+        or ""
+    ).strip()
     if cid and key:
         return cid, key
     if TOKEN_FILE.exists():
